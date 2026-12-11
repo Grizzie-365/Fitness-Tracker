@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fitness Tracker</title>
+<style>
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color-scheme: light;
+  --ink: #152720;
+  --muted: #54665d;
+  --accent: #23674c;
+  --line: #dce5de;
+  --paper: #fff;
+  --surface: #f3f6f1;
+  color: var(--ink);
+  background: var(--surface);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(#0b22176b, #0b22179c),
+    url("gym-background.webp") right center / cover #173b2d;
+  background-attachment: fixed;
+}
+header {
+  padding: 14px max(24px, calc((100% - 1120px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+header strong { display: flex; align-items: center; gap: 9px; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #dcfc9e;
+  background: #173b2d;
+  font-size: 1.35rem;
+}
+main { max-width: 1168px; padding: 26px 24px 48px; margin: auto; }
+h1 { font-size: clamp(2.35rem, 6vw, 4rem); line-height: 1.12; margin: 0; letter-spacing: normal; }
+h2 { margin: 0; font-size: 1.125rem; letter-spacing: -.03em; }
+p { color: var(--muted); }
+small, .muted { color: var(--muted); }
+button, input, select { font: inherit; }
+button {
+  cursor: pointer;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+button:hover { background: #edf3ed; }
+button.primary { background: var(--accent); border-color: transparent; color: white; }
+button.primary:hover { background: #194d38; }
+:focus-visible { outline: 3px solid #3d885a; outline-offset: 2px; }
+.intro {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  padding: clamp(24px, 5vw, 49px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px #122a1610;
+}
+.intro p { margin: 10px 0 0; }
+.intro button.primary { padding: 9px 16px; }
+.toolbar, .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stats, .grid, .charts { display: grid; gap: 16px; margin: 16px 0 24px; }
+.stats, .charts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.card {
+  min-width: 0;
+  padding: 19px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px #122a1610;
+}
+.stats .card { display: flex; flex-direction: column-reverse; gap: 4px; }
+.stats strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.stats small { font-weight: 600; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 16px; }
+.calendar > span { text-align: center; color: var(--muted); font-size: .75rem; font-weight: 600; }
+.day { min-height: 55px; padding: 4px 1px; display: grid; align-content: center; justify-items: center; }
+.day.active { background: #dcefdc; border-color: #619771; }
+.day.today { color: #195a3b; font-weight: 850; }
+.day small { font-size: .65rem; }
+#records, #goals { margin-top: 14px; }
+#records > p, #goals > p { margin: 0; padding: 14px; background: var(--surface); border-radius: 10px; }
+.record { border-top: 1px solid var(--line); padding: 12px 0; }
+.record .toolbar { justify-content: flex-start; margin-top: 9px; }
+.type-legend, .type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.type-legend { margin-top: 14px; }
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  font-size: .75rem;
+}
+.type-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--type-color); flex: none; }
+.day-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 100%; margin-top: 3px; }
+.day-types i { background: var(--type-color); width: 6px; height: 4px; border-radius: 3px; }
+.insights-toolbar {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.range-control { width: min(100%, 290px); }
+.range-control output { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.range-control input { padding: 0; margin: 3px 0; accent-color: var(--accent); }
+.intro, .insights-toolbar { background: #e2f1df; }
+.charts h2 { margin-bottom: 12px; }
+.bar { height: 8px; background: #e6eee7; border-radius: 20px; overflow: hidden; margin: 5px 0 11px; }
+.bar i { display: block; height: 100%; background: var(--type-color, var(--accent)); border-radius: inherit; }
+.timeline { display: grid; gap: 4px; align-items: end; overflow-x: auto; text-align: center; }
+.column { display: flex; flex-direction: column; align-items: center; justify-content: end; height: 100px; gap: 4px; font-size: .7rem; }
+.timeline small { font-size: .65rem; }
+.chart-stack { width: 75%; display: flex; flex-direction: column-reverse; flex: none; }
+.chart-block { display: flex; flex: 1 1 0; min-height: 0; overflow: hidden; border-bottom: 1px solid white; }
+.chart-block span { flex: 1; background: var(--type-color); }
+.chart-block:last-child { border-radius: 4px 4px 0 0; }
+.goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.goal { border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-wrap: anywhere; }
+dialog {
+  width: min(500px, calc(100% - 24px));
+  max-height: 90vh;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 23px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 22px 70px #102c2240;
+}
+dialog::backdrop { background: #102c229e; }
+form { display: grid; gap: 14px; }
+label { display: grid; gap: 5px; font-weight: 600; }
+input, select { padding: 8px; border: 1px solid #94ae9d; border-radius: 8px; width: 100%; background: white; color: inherit; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.workout-types { border: 1px solid var(--line); border-radius: 10px; margin: 0; padding: 12px; min-width: 0; }
+.workout-types label { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.workout-types input { width: auto; margin: 0; accent-color: var(--accent); }
+#runDistance[hidden], .error:empty, .feedback:empty { display: none; }
+.error { color: #a32242; margin: 0; }
+.feedback { margin: 12px 0 0; padding: 8px 12px; border-radius: 9px; background: var(--paper); }
+footer { margin-top: 22px; }
+footer small { color: #f3f6f1; }
+@media (max-width: 800px) {
+  .grid, .charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 510px) {
+  header { padding-inline: 12px; }
+  main { padding: 14px 12px 30px; }
+  .intro { min-height: 220px; }
+  .stats { gap: 6px; }
+  .stats strong { font-size: 1.45rem; }
+  .stats small { font-size: .72rem; }
+  .card { padding: 12px; }
+  .calendar { gap: 3px; }
+  .day { min-height: 44px; }
+  .day small { font-size: .58rem; }
+}
+</style>
+</head>
+<body>
+<header><strong><span class="brand-mark" aria-hidden="true">⌁</span>Fitness Tracker</strong><button id="backup">Backup &amp; restore</button></header>
+<main>
+<div class="intro"><div><h1>Fitness Tracker</h1><p>Log sessions and see how your training adds up.</p></div><button class="primary" id="add">+ Log workout</button></div>
+<div id="notice" class="feedback muted" role="status"></div>
+<div id="stats" class="stats"></div>
+<div class="grid">
+<section class="card"><div class="toolbar"><h2 id="month"></h2><div><button id="prev" aria-label="Previous month">‹</button> <button id="today">Today</button> <button id="next" aria-label="Next month">›</button></div></div><div id="calendar" class="calendar"></div><div id="typeLegend" class="type-legend" aria-label="Workout type colors"></div></section>
+<section class="card"><div class="toolbar"><h2 id="dayTitle"></h2><button id="addDay">+ Add</button></div><div id="records"></div></section>
+</div>
+<section><div class="toolbar insights-toolbar"><h2>Training insights</h2><label class="range-control">Chart date range<input id="range" type="range" min="1" max="52" value="8"><output id="rangeSummary" for="range"></output></label></div>
+<div class="charts">
+<div class="card"><h2>Training over time</h2><div id="trend"></div></div>
+<div class="card"><h2>Sessions by type</h2><div id="types"></div></div>
+<div class="card"><h2>Miles run</h2><div id="mileage"></div></div>
+</div></section>
+<section class="card"><div class="toolbar"><h2>Goals &amp; milestones</h2><button id="addGoal">+ Add target</button></div><div class="goals" id="goals"></div></section>
+<footer><small>Records are saved in this browser. Use Backup &amp; restore to move them to another device.</small></footer>
+</main>
+<dialog id="workoutDialog" aria-labelledby="workoutTitle"><form id="workoutForm">
+<h2 id="workoutTitle">Log workout</h2>
+<label>Date<input name="date" type="date" required></label>
+<fieldset class="workout-types"><legend>Workout types</legend><div class="split" id="workoutTypes"></div></fieldset>
+<label id="runDistance" hidden>Distance (miles)<input name="miles" type="number" min="0.01" step="0.01" inputmode="decimal" disabled></label>
+<p role="alert" class="error"></p><div class="toolbar"><button type="button" data-close>Cancel</button><button class="primary">Save workout</button></div>
+</form></dialog>
+<dialog id="goalDialog" aria-labelledby="goalTitle"><form id="goalForm">
+<h2 id="goalTitle">Add target</h2><label>Name<input name="name" maxlength="80" required placeholder="e.g. Train 3 times a week"></label>
+<label>Kind<select name="kind"><option value="weekly">Weekly goal</option><option value="milestone">Milestone</option></select></label>
+<div class="split"><label>Measure<select name="metric"><option value="sessions">Sessions</option><option value="minutes" id="historicalMinutes" disabled hidden>Previously logged minutes</option></select></label><label>Target<input name="target" required type="number" min="1" max="1000000"></label></div>
+<label id="fromLabel">Count workouts from<input name="from" type="date"></label>
+<p role="alert" class="error"></p><div class="toolbar"><button type="button" data-close>Cancel</button><button class="primary">Save target</button></div>
+</form></dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle"><form id="backupForm"><h2 id="backupTitle">Backup &amp; restore</h2><button id="export" type="button">Download backup</button><label>Restore from a JSON backup<input name="file" type="file" accept=".json,application/json" required></label><small>Restoring replaces the workouts and targets saved in this browser.</small><p role="alert" class="error"></p><div class="toolbar"><button type="button" data-close>Close</button><button class="primary">Restore backup</button></div></form></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const workoutTypes = ['Chest & Shoulders','Arms','Back','Legs','Core','Cardio','Run'];
+const typeColors = new Map([
+  ['Chest & Shoulders','#a73788'], ['Arms','#b84a15'], ['Back','#2861c1'],
+  ['Legs','#18804d'], ['Core','#7850c5'], ['Cardio','#a26900'], ['Run','#087d8d']
+]);
+const previousParts = new Map([['Chest','Chest & Shoulders'],['Shoulders','Chest & Shoulders']]);
+const legacyParts = [...workoutTypes.slice(0,-1),...previousParts.keys(),'Glutes','Full body'];
+const formatMiles = new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
+const key = 'training-log-v1';
+const empty = () => ({workouts:[], goals:[]});
+const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join('');
+const dayKey = date => [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+const parseDay = key => new Date(key+'T12:00:00');
+const today = () => dayKey(new Date());
+const shift = (date, days) => {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate()+days);
+  return copy;
+};
+const monday = date => shift(date, -(date.getDay()+6)%7);
+const format = (date, opts) => date.toLocaleDateString(undefined,opts);
+const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && dayKey(parseDay(d)) === d;
+const integer = (n,min,max) => Number.isInteger(n) && n >= min && n <= max;
+const validText = (s,max) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
+function validate(data){
+  if (!Array.isArray(data?.workouts) || !Array.isArray(data?.goals)) throw Error('This file is not a Fitness Tracker backup.');
+  const ids = new Set();
+  for (const item of [...data.workouts,...data.goals]){
+    if (!validText(item?.id,100) || ids.has(item.id)) throw Error('The backup contains invalid or duplicate IDs.');
+    ids.add(item.id);
+  }
+  const workouts = data.workouts.map(w=>{
+    if (!validDate(w.date)) throw Error('The backup contains an invalid workout.');
+    if (Object.hasOwn(w,'types')){
+      if (!Array.isArray(w.types) || !w.types.length || w.types.some(type=>!validText(type,60)) ||
+        new Set(w.types).size !== w.types.length ||
+        (w.minutes !== undefined && !integer(w.minutes,1,1440)) ||
+        (w.miles !== undefined && (!w.types.includes('Run') || !Number.isFinite(w.miles) || w.miles <= 0))) {
+        throw Error('The backup contains an invalid workout.');
+      }
+      return w;
+    }
+    if (!validText(w.type,60) || !integer(w.minutes,1,1440) ||
+      !w.parts || Object.getPrototypeOf(w.parts) !== Object.prototype ||
+      Object.entries(w.parts).some(([part,n]) => !legacyParts.includes(part) || !integer(n,1,1440)) ||
+      Object.values(w.parts).reduce((a,b)=>a+b,0) > w.minutes) {
+      throw Error('The backup contains an invalid workout.');
+    }
+    const types = new Set(Object.keys(w.parts).map(part=>previousParts.get(part)||part));
+    if (/^run(ning)?$/i.test(w.type.trim())) types.add('Run');
+    if (!types.size) types.add(w.type.trim());
+    return {id:w.id,date:w.date,types:[...types],minutes:w.minutes};
+  });
+  for (const g of data.goals){
+    if (!validText(g.name,80) || !['weekly','milestone'].includes(g.kind) ||
+      !['sessions','minutes'].includes(g.metric) || !integer(g.target,1,1000000) ||
+      (g.kind === 'milestone' && !validDate(g.from))) throw Error('The backup contains an invalid target.');
+  }
+  return {workouts,goals:data.goals};
+}
+let data = empty();
+try {
+  const stored = localStorage.getItem(key);
+  if (stored) data = validate(JSON.parse(stored));
+} catch {
+  $('notice').textContent = 'Saved records could not be loaded. Restore a backup if you have one.';
+}
+function save(next){
+  const validated = validate(next);
+  localStorage.setItem(key, JSON.stringify(validated));
+  data = validated;
+}
+let selected = today();
+let month = parseDay(selected);
+let editingWorkout;
+let editingGoal;
+function el(tag, text, className){
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(text, action){
+  const node = el('button',text);
+  node.type = 'button';
+  node.onclick = action;
+  return node;
+}
+function colorType(node,type){
+  node.style.setProperty('--type-color',typeColors.get(type)||'#687184');
+  return node;
+}
+function typeChip(type){
+  const chip = el('span',null,'type-chip');
+  chip.append(colorType(el('i',null,'type-dot'),type),type);
+  return chip;
+}
+function bar(value,max,type){
+  const track = el('div',null,'bar');
+  const fill = el('i');
+  fill.style.width = Math.min(100,value/max*100)+'%';
+  if(type) colorType(fill,type);
+  track.append(fill);
+  return track;
+}
+function between(start,end){return data.workouts.filter(w=>w.date>=start && w.date<=end);}
+function selectDay(date){
+  selected = date;
+  month = parseDay(date);
+  render();
+}
+function renderCalendar(){
+  const year = month.getFullYear();
+  const m = month.getMonth();
+  $('month').textContent = format(month,{month:'long',year:'numeric'});
+  const first = new Date(year,m,1,12);
+  const days = new Date(year,m+1,0).getDate();
+  const grid = $('calendar');
+  const entries = between(dayKey(first),dayKey(new Date(year,m,days,12)));
+  const counts = new Map();
+  const dayTypes = new Map();
+  for (const w of entries){
+    counts.set(w.date,(counts.get(w.date)||0)+1);
+    if(!dayTypes.has(w.date)) dayTypes.set(w.date,new Set());
+    for(const type of w.types) dayTypes.get(w.date).add(type);
+  }
+  const legendTypes = new Set(workoutTypes);
+  for(const types of dayTypes.values()){
+    for(const type of types) legendTypes.add(type);
+  }
+  $('typeLegend').replaceChildren(...[...legendTypes].map(typeChip));
+  grid.replaceChildren(...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>el('span',d)));
+  for(let offset=0;offset<(first.getDay()+6)%7;offset++) grid.append(el('span'));
+  for(let d=1;d<=days;d++){
+    const date = dayKey(new Date(year,m,d,12));
+    const count = counts.get(date)||0;
+    const cell = button(String(d),()=>selectDay(date));
+    cell.className = 'day'+(date===selected?' active':'')+(date===today()?' today':'');
+    cell.setAttribute('aria-label',format(parseDay(date),{dateStyle:'full'})+', '+count+' workouts');
+    cell.setAttribute('aria-pressed',String(date===selected));
+    if(count){
+      const types = [...dayTypes.get(date)];
+      const markers = el('div',null,'day-types');
+      markers.setAttribute('aria-hidden','true');
+      for(const type of types) markers.append(colorType(el('i'),type));
+      cell.append(el('small',count+' logged'),markers);
+      cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+types.join(', '));
+      cell.title = types.join(', ');
+    }
+    grid.append(cell);
+  }
+  const stats = $('stats');
+  stats.replaceChildren();
+  for (const [label,value] of [['Sessions this month',entries.length],['Miles run this month',formatMiles.format(entries.reduce((total,w)=>total+(w.miles||0),0))],['Active days this month',counts.size]]){
+    const card = el('div',null,'card');
+    card.append(el('small',label),el('strong',value));
+    stats.append(card);
+  }
+}
+function renderDay(){
+  $('dayTitle').textContent = format(parseDay(selected),{weekday:'long',month:'short',day:'numeric'});
+  const area = $('records');
+  const workouts = between(selected,selected);
+  area.replaceChildren();
+  if(!workouts.length) area.append(el('p','No workouts logged for this day.'));
+  for(const w of workouts){
+    const row = el('div',null,'record');
+    const top = el('div',null,'row');
+    const title = w.types.join(' · ');
+    const chips = el('div',null,'type-chips');
+    chips.append(...w.types.map(typeChip));
+    top.append(chips);
+    if (w.miles !== undefined) top.append(el('span',formatMiles.format(w.miles)+' mi'));
+    const controls = el('div',null,'toolbar');
+    controls.append(button('Edit',()=>openWorkout(w)),button('Delete',()=>remove('workouts',w.id,title)));
+    row.append(top,controls);
+    area.append(row);
+  }
+}
+function renderBars(container, values){
+  container.replaceChildren();
+  const rows = [...values.entries()].sort((a,b)=>b[1]-a[1]);
+  if (!rows.length) container.append(el('p','No workouts in this date range.'));
+  for (const [name,value] of rows){
+    const row = el('div',null,'row');
+    row.append(typeChip(name),el('small',value));
+    container.append(row,bar(value,rows[0][1],name));
+  }
+}
+function renderTimeline(container,buckets,unit){
+  container.replaceChildren();
+  const graph = el('div',null,'timeline');
+  graph.style.gridTemplateColumns = 'repeat('+buckets.length+',minmax(24px,1fr))';
+  const max = Math.max(...buckets.map(b=>b.value)) || 1;
+  const labelEvery = Math.max(1,Math.ceil(buckets.length/8));
+  for(const [index,{date,value,workouts}] of buckets.entries()){
+    const cell = el('div');
+    const column = el('div',null,'column');
+    const stack = el('div',null,'chart-stack');
+    const label = format(date,{month:'numeric',day:'numeric'});
+    const display = unit==='miles'?formatMiles.format(value):value;
+    cell.setAttribute('aria-label','Week of '+label+': '+display+' '+unit);
+    cell.setAttribute('role','img');
+    stack.style.height = value/max*80+'px';
+    for(const workout of workouts){
+      const block = el('div',null,'chart-block');
+      block.title = format(parseDay(workout.date),{month:'short',day:'numeric'})+' · '+workout.types.join(', ');
+      if(unit==='miles'){
+        block.style.flexGrow = workout.miles;
+        block.title += ' · '+formatMiles.format(workout.miles)+' mi';
+      }
+      const types = unit==='miles'?['Run']:workout.types;
+      block.append(...types.map(type=>colorType(el('span'),type)));
+      stack.append(block);
+    }
+    if(workouts.length){
+      cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' · '+[...new Set(workouts.flatMap(w=>w.types))].join(', '));
+    }
+    column.append(el('span',display),stack);
+    cell.append(column,el('small',index%labelEvery===0?label:''));
+    graph.append(cell);
+  }
+  container.append(graph,el('small','Week starting Monday · '+unit));
+  if(graph.scrollWidth>graph.clientWidth){
+    graph.tabIndex = 0;
+    graph.setAttribute('role','region');
+    graph.setAttribute('aria-label','Weekly '+unit+' chart');
+    graph.scrollLeft = graph.scrollWidth;
+  }
+}
+function renderCharts(){
+  const weeks = Number($('range').value);
+  const start = shift(monday(new Date()), -7*(weeks-1));
+  const rangeLabel = 'Last '+weeks+(weeks===1?' week':' weeks')+' · '+format(start,{dateStyle:'medium'})+' – '+format(new Date(),{dateStyle:'medium'});
+  $('rangeSummary').textContent = rangeLabel;
+  $('range').setAttribute('aria-valuetext',rangeLabel);
+  const all = between(dayKey(start),today());
+  const counts = new Map();
+  for(const w of all){
+    for(const type of w.types) counts.set(type,(counts.get(type)||0)+1);
+  }
+  renderBars($('types'),counts);
+
+  const buckets = Array.from({length:weeks},(_,i)=>{
+    const date = shift(start,i*7);
+    const group = all.filter(w=>w.date>=dayKey(date)&&w.date<dayKey(shift(date,7)));
+    return {date,group};
+  });
+  renderTimeline($('trend'),buckets.map(({date,group})=>({date,value:group.length,workouts:group})),'sessions');
+  const runs = buckets.map(({date,group})=>{
+    const workouts = group.filter(w=>w.miles>0);
+    return {date,workouts,value:workouts.reduce((total,w)=>total+w.miles,0)};
+  });
+  renderTimeline($('mileage'),runs,'miles');
+}
+function renderGoals(){
+  const container = $('goals');
+  container.replaceChildren();
+  if(!data.goals.length) container.append(el('p','Add a weekly goal or a milestone to track your progress.'));
+  for(const g of data.goals){
+    const start = g.kind==='weekly'?dayKey(monday(new Date())):g.from;
+    const entries = between(start,today());
+    const count = g.metric==='minutes'?entries.reduce((total,w)=>total+(w.minutes||0),0):entries.length;
+    const card = el('article',null,'goal');
+    const controls = el('div',null,'toolbar');
+    controls.append(button('Edit',()=>openGoal(g)),button('Delete',()=>remove('goals',g.id,g.name)));
+    card.append(el('strong',g.name),el('p',(g.kind==='weekly'?'Weekly goal':'Milestone since '+g.from)+' · '+(count>=g.target?'Reached':'In progress')),el('span',count+' / '+g.target+' '+(g.metric==='minutes'?'previously logged minutes':'sessions')),bar(count,g.target),controls);
+    container.append(card);
+  }
+}
+function render(){
+  renderCalendar();
+  renderDay();
+  renderCharts();
+  renderGoals();
+}
+function remove(collection,id,name){
+  if(!confirm('Delete “'+name+'”?')) return;
+  try{
+    save({...data,[collection]:data[collection].filter(item=>item.id!==id)});
+    render();
+    $('notice').textContent = 'Deleted.';
+  } catch(error){$('notice').textContent=error.message;}
+}
+function replace(collection,item){
+  const items = data[collection];
+  const next = items.some(old=>old.id===item.id)
+    ? items.map(old=>old.id===item.id?item:old)
+    : [...items,item];
+  save({...data,[collection]:next});
+}
+const wf = $('workoutForm');
+const gf = $('goalForm');
+function errorFor(form,message){form.querySelector('.error').textContent=message;}
+function syncRunDistance(){
+  const runSelected = wf.querySelector('input[value="Run"]').checked;
+  $('runDistance').hidden = !runSelected;
+  wf.elements.miles.disabled = !runSelected;
+  wf.elements.miles.required = runSelected;
+}
+$('workoutTypes').addEventListener('change',syncRunDistance);
+function openWorkout(w, date=selected){
+  editingWorkout = w;
+  wf.reset();
+  errorFor(wf,'');
+  $('workoutTitle').textContent = w?'Edit workout':'Log workout';
+  wf.elements.date.value = w?.date||date;
+  wf.elements.miles.value = w?.miles??'';
+  const choices = new Set([...workoutTypes,...(w?.types||[])]);
+  $('workoutTypes').replaceChildren(...[...choices].map(type=>{
+    const label = el('label');
+    const field = el('input');
+    field.type = 'checkbox';
+    field.name = 'types';
+    field.value = type;
+    field.checked = w?.types.includes(type) || false;
+    label.append(field,colorType(el('i',null,'type-dot'),type),type);
+    return label;
+  }));
+  syncRunDistance();
+  $('workoutDialog').showModal();
+}
+wf.onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(wf);
+  const types = fields.getAll('types');
+  if(!types.length) return errorFor(wf,'Select at least one workout type.');
+  const date = fields.get('date');
+  const workout = {id:editingWorkout?.id||uid(),date,types};
+  if(types.includes('Run')) workout.miles = Number(fields.get('miles'));
+  if(editingWorkout?.minutes !== undefined) workout.minutes = editingWorkout.minutes;
+  try{
+    replace('workouts',workout);
+    $('workoutDialog').close();
+    selectDay(date);
+    $('notice').textContent = 'Workout saved.';
+  }catch(error){errorFor(wf,error.message);}
+};
+function syncGoal(){
+  const milestone = gf.elements.kind.value==='milestone';
+  $('fromLabel').hidden = !milestone;
+  $('fromLabel').style.display = milestone?'grid':'none';
+  gf.elements.from.required = milestone;
+}
+function openGoal(g){
+  editingGoal = g?.id;
+  gf.reset();
+  const usesHistoricalMinutes = g?.metric==='minutes';
+  $('historicalMinutes').hidden = !usesHistoricalMinutes;
+  $('historicalMinutes').disabled = !usesHistoricalMinutes;
+  errorFor(gf,'');
+  $('goalTitle').textContent = g?'Edit target':'Add target';
+  for(const [name,value] of Object.entries(g||{})) if(gf.elements[name]) gf.elements[name].value=value;
+  gf.elements.from.value = g?.from||today();
+  syncGoal();
+  $('goalDialog').showModal();
+}
+gf.elements.kind.onchange = syncGoal;
+gf.onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(gf);
+  const name = fields.get('name').trim();
+  if(!name) return errorFor(gf,'Enter a target name.');
+  const kind = fields.get('kind');
+  try{
+    replace('goals',{id:editingGoal||uid(),name,kind,metric:fields.get('metric'),target:Number(fields.get('target')),from:kind==='milestone'?fields.get('from'):''});
+    $('goalDialog').close();
+    renderGoals();
+    $('notice').textContent = 'Target saved.';
+  }catch(error){errorFor(gf,error.message);}
+};
+const bf = $('backupForm');
+$('backup').onclick = ()=>{bf.reset();errorFor(bf,'');$('backupDialog').showModal();};
+$('export').onclick = ()=>{
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const link = el('a');
+  link.href=url;
+  link.download='training-log-'+today()+'.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+bf.onsubmit = async event => {
+  event.preventDefault();
+  try{
+    const file=bf.elements.file.files[0];
+    const imported=validate(JSON.parse(await file.text()));
+    if(!confirm('Replace the current workouts and targets with this backup?')) return;
+    save(imported);
+    $('backupDialog').close();
+    render();
+    $('notice').textContent='Backup restored.';
+  }catch(error){errorFor(bf,error.message);}
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('add').onclick=()=>openWorkout(undefined,today());
+$('addDay').onclick=()=>openWorkout();
+$('addGoal').onclick=()=>openGoal();
+$('today').onclick=()=>selectDay(today());
+for(const [id,offset] of [['prev',-1],['next',1]]){
+  $(id).onclick=()=>selectDay(dayKey(new Date(month.getFullYear(),month.getMonth()+offset,1,12)));
+}
+$('range').oninput=renderCharts;
+window.addEventListener('storage',event=>{
+  if(event.key!==key) return;
+  try{data=event.newValue?validate(JSON.parse(event.newValue)):empty();render();}
+  catch{$('notice').textContent='The updated records could not be loaded.';}
+});
+render();
+</script>
+</body>
+</html>
